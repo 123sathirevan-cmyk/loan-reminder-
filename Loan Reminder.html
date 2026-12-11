@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<title>Loan Reminder</title>
+<meta name="claude:search" content="Tamil loan reminder tracker. Add each person you lent money to with mobile, given amount, tenure in months and monthly installment. Each customer has a separate page with a month-wise paid schedule, WhatsApp and SMS reminders, and a printable PDF statement. Simple EMI ledger app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6b66;--bd:#e2e0d8;--ac:#0f6e56;--red:#c0392b;--amb:#b7791f;--grn:#2f855a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#222220;--tx:#f0efe9;--mut:#a3a29a;--bd:#38372f;--ac:#3fb995;--red:#ff7b6b;--amb:#e6b04b;--grn:#5cc58d}}
+:root[data-theme="dark"]{--bg:#161615;--card:#222220;--tx:#f0efe9;--mut:#a3a29a;--bd:#38372f;--ac:#3fb995;--red:#ff7b6b;--amb:#e6b04b;--grn:#5cc58d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Noto Sans Tamil",sans-serif;font-size:16px}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 12px}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.sum div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px}
+.sum b{display:block;font-size:20px}.sum span{font-size:12px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,select{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 10px;border-radius:8px;cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac);width:100%;margin-top:12px;padding:12px;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:start;gap:8px}
+.nm{font-weight:700;font-size:17px}.amt{font-weight:700;font-size:17px;text-align:right}
+.m{font-size:13px;color:var(--mut);margin-top:4px}.m b{color:var(--tx)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid currentColor;margin-top:6px;margin-right:4px}
+.red{color:var(--red)}.amb{color:var(--amb)}.grn{color:var(--grn)}
+.bar{height:8px;background:var(--bd);border-radius:99px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.acts a{text-decoration:none;font-size:14px;border:1px solid var(--bd);padding:8px 10px;border-radius:8px;color:var(--tx)}
+.banner{background:var(--card);border:1px solid var(--red);border-radius:12px;padding:10px;margin-bottom:12px;font-size:14px}
+.tabs{display:flex;gap:6px;margin:12px 0}.tabs button{flex:1}.tabs .on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.sch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--bd)}
+.sch .d{font-size:14px}.sch .d small{display:block;color:var(--mut)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:8px;font-size:14px}.kv span{color:var(--mut);font-size:12px;display:block}
+#det,#prt{display:none}
+#prt table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+#prt th,#prt td{border:1px solid var(--bd);padding:6px 8px;text-align:left}
+@media print{
+ :root{--bg:#fff;--card:#fff;--tx:#000;--mut:#444;--bd:#999;--grn:#000;--red:#000}
+ #home,#det,.noprint{display:none!important}#prt{display:block!important}
+ body{background:#fff;color:#000}
+}
+</style>
+</head>
+<body>
+<main>
+
+<div id="home">
+<h1>💰 Loan Reminder</h1>
+<div id="banner"></div>
+<div class="sum">
+ <div><b id="sTot">₹0</b><span>மொத்த பாக்கி</span></div>
+ <div><b id="sOver">0</b><span>தாமதமானவர்கள்</span></div>
+</div>
+
+<details class="card" open>
+<summary style="font-weight:700;cursor:pointer">➕ புதிய கடன் சேர்க்க</summary>
+<label>பெயர்</label><input id="f_name" placeholder="யாருக்கு கொடுத்தீங்க">
+<label>மொபைல் நம்பர்</label><input id="f_mob" type="tel" inputmode="numeric" placeholder="98xxxxxxxx">
+<div class="row">
+ <div><label>மொத்த தொகை (கொடுத்தது ₹)</label><input id="f_amt" type="number" inputmode="numeric"></div>
+ <div><label>எங்கிருந்து கொடுத்தது</label><select id="f_src"><option>லோன்</option><option>என் கையில் இருந்து</option></select></div>
+</div>
+<div class="row">
+ <div><label>கொடுத்த தேதி</label><input id="f_given" type="date"></div>
+ <div><label>முதல் தவணை தேதி</label><input id="f_due" type="date"></div>
+</div>
+<div class="row">
+ <div><label>எத்தனை மாதம்</label><input id="f_ten" type="number" inputmode="numeric" min="1" placeholder="6 / 7 / 12" oninput="calc()"></div>
+ <div><label>மாத தவணை (₹)</label><input id="f_mon" type="number" inputmode="numeric" placeholder="3000 / 4000" oninput="calc()"></div>
+</div>
+<div class="m" id="f_calc"></div>
+<label>குறிப்பு (விருப்பம்)</label><input id="f_note" placeholder="எ.கா: வட்டி, சாட்சி">
+<button class="p" onclick="add()">சேமி</button>
+</details>
+
+<div class="tabs"><button id="t1" class="on" onclick="tab('open')">பாக்கி</button><button id="t2" onclick="tab('paid')">முடிந்தவை</button></div>
+<div id="list"></div>
+</div>
+
+<div id="det"></div>
+<div id="prt"></div>
+
+</main>
+<script>
+var K='kadan_v1',items=[],view='open',pend=null,cur=null;
+function $(i){return document.getElementById(i)}
+try{items=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){items=[]}
+items.forEach(function(x){x.ten=x.ten||1;x.mon=x.mon||x.amt/x.ten;
+ if(!x.pays){x.pays=[];for(var i=0;i<x.ten;i++)x.pays.push(i<(x.pm||0)?'1':'')}});
+function save(){try{localStorage.setItem(K,JSON.stringify(items))}catch(e){}}
+function today(){var d=new Date();d.setHours(0,0,0,0);return d}
+function dd(s){return new Date(s+'T00:00:00')}
+function fmt(s){if(!s||s=='1')return '';var d=dd(s);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}
+function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
+function addM(s,n){var d=dd(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);var last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)}
+function addD(s,n){var d=dd(s);d.setDate(d.getDate()+n);return iso(d)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function inr(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
+function f(id){return items.find(function(i){return i.id==id})}
+function pc(x){return x.pays.filter(Boolean).length}
+function ni(x){return x.pays.indexOf('')}
+function done(x){return ni(x)<0}
+function nextDue(x){return addM(x.due,ni(x))}
+function lastDue(x){return addM(x.due,x.ten-1)}
+function bal(x){return x.mon*(x.ten-pc(x))}
+function st(dstr){var d=Math.round((dd(dstr)-today())/864e5);
+ if(d<0)return['red',Math.abs(d)+' நாள் தாமதம்',d];
+ if(d==0)return['amb','இன்று கட்ட வேண்டும்',d];
+ if(d<=3)return['amb',d+' நாளில் தேதி',d];
+ return['grn',d+' நாள் இருக்கு',d]}
+function calc(){var t=+$('f_ten').value,m=+$('f_mon').value;$('f_calc').innerHTML=(t&&m)?'மொத்தம் கட்ட வேண்டியது: <b>'+inr(t*m)+'</b> ('+t+' × '+inr(m)+')':''}
+function add(){
+ var n=$('f_name').value.trim(),a=+$('f_amt').value,t=Math.floor(+$('f_ten').value),m=+$('f_mon').value,du=$('f_due').value;
+ if(!n||!a||!t||!m||!du){$('banner').innerHTML='<div class="banner">பெயர், மொத்த தொகை, முதல் தவணை தேதி, எத்தனை மாதம், மாத தவணை – இவை எல்லாம் வேண்டும்.</div>';return}
+ var p=[];for(var i=0;i<t;i++)p.push('');
+ items.push({id:Date.now(),name:n,mob:$('f_mob').value.replace(/\D/g,''),amt:a,src:$('f_src').value,given:$('f_given').value||iso(today()),due:du,ten:t,mon:m,pays:p,note:$('f_note').value.trim(),reminded:''});
+ save();['f_name','f_mob','f_amt','f_due','f_given','f_ten','f_mon','f_note'].forEach(function(i){$(i).value=''});calc();render();
+}
+function tab(v){view=v;$('t1').className=v=='open'?'on':'';$('t2').className=v=='paid'?'on':'';render()}
+function show(w){$('home').style.display=w=='home'?'block':'none';$('det').style.display=w=='det'?'block':'none';$('prt').style.display=w=='prt'?'block':'none';window.scrollTo(0,0)}
+function openD(id){cur=id;pend=null;renderDet();show('det')}
+function back(){cur=null;render();show('home')}
+function toggle(id,i){var x=f(id);x.pays[i]=x.pays[i]?'':iso(today());save();renderDet()}
+function remind(id){f(id).reminded=iso(today());save();renderDet()}
+function del(id){if(pend===id){items=items.filter(function(i){return i.id!=id});pend=null;save();back()}else{pend=id;renderDet()}}
+function rep(id){cur=id;renderPrt();show('prt')}
+function sent(id){setTimeout(function(){f(id).reminded=iso(today());save();render()},600)}
+function needs(x){return !done(x)&&st(nextDue(x))[2]<=2&&(!x.reminded||x.reminded<addD(nextDue(x),-2))}
+function mtxt(x){var d=st(nextDue(x))[2],p=inr(x.mon);return 'வணக்கம் '+x.name+', '+(d<0?'உங்கள் தவணை '+p+' ('+fmt(nextDue(x))+') தாமதமாகி உள்ளது. தயவுசெய்து கட்டுங்கள்.':'உங்கள் தவணை '+p+' '+fmt(nextDue(x))+' தேதி கட்ட வேண்டும் ('+(d==0?'இன்று':d+' நாளில்')+'). நினைவூட்டல்.')}
+function stxt(x){return 'வணக்கம் '+x.name+',\nமொத்தம் '+x.ten+' மாதம், கட்டியது '+pc(x)+', இன்னும் '+(x.ten-pc(x))+' மாதம்.\nமாத தவணை '+inr(x.mon)+', பாக்கி '+inr(bal(x))+'.'+(done(x)?'\nமுழுவதும் கட்டி முடிந்தது. நன்றி!':'\nஅடுத்த தவணை '+fmt(nextDue(x))+'.')}
+function alertBox(){var a=items.filter(needs);if(!a.length)return '';
+ return '<div class="banner"><b>📨 மெசேஜ் அனுப்ப வேண்டியவர்கள் ('+a.length+')</b>'+a.map(function(x){var s=st(nextDue(x)),m=encodeURIComponent(mtxt(x));
+  return '<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--bd)"><b>'+esc(x.name)+'</b> · '+inr(x.mon)+' · <span class="'+s[0]+'">'+s[1]+'</span><div class="acts">'+(x.mob?'<a href="https://wa.me/91'+x.mob+'?text='+m+'" onclick="sent('+x.id+')">💬 WhatsApp</a><a href="sms:'+x.mob+'?body='+m+'" onclick="sent('+x.id+')">✉️ SMS</a>':'<span class="m">மொபைல் நம்பர் இல்லை</span>')+'<button onclick="openD('+x.id+')">விவரம்</button></div></div>'}).join('')+'</div>'}
+function render(){
+ var tot=0,over=0;
+ items.forEach(function(x){if(!done(x)){tot+=bal(x);if(st(nextDue(x))[2]<0)over++}});
+ $('sTot').textContent=inr(tot);$('sOver').textContent=over;$('banner').innerHTML=alertBox();
+ var arr=items.filter(function(i){return view=='open'?!done(i):done(i)}).sort(function(a,b){return done(a)?0:dd(nextDue(a))-dd(nextDue(b))});
+ $('list').innerHTML=arr.length?arr.map(card).join(''):'<div class="card m">இங்கே எதுவும் இல்லை.</div>'}
+function card(x){var d=done(x),s=d?null:st(nextDue(x));
+ return '<div class="card"><div class="top"><div><div class="nm">'+esc(x.name)+'</div><div class="m">'+(x.mob?esc(x.mob):'நம்பர் இல்லை')+'</div></div><div class="amt">'+inr(x.mon)+'<div class="m">மாதம்</div></div></div>'
+ +'<div class="m">கட்டியது <b>'+pc(x)+'/'+x.ten+'</b> மாதம் · பாக்கி <b>'+inr(bal(x))+'</b></div>'
+ +'<div class="bar"><i style="width:'+Math.round(pc(x)/x.ten*100)+'%"></i></div>'
+ +(d?'<span class="tag grn">முழுவதும் கட்டிவிட்டார்</span>':'<div class="m">அடுத்த தவணை: <b>'+fmt(nextDue(x))+'</b></div><span class="tag '+s[0]+'">'+s[1]+'</span>')
+ +'<div class="acts"><button onclick="openD('+x.id+')" style="background:var(--ac);color:#fff;border-color:var(--ac)">📂 விவரம் / மாதவாரி</button></div></div>'}
+function renderDet(){var x=f(cur);if(!x){back();return}
+ var d=done(x),m=encodeURIComponent(mtxt(x)),sm=encodeURIComponent(stxt(x));
+ var h='<button class="noprint" onclick="back()">⬅️ திரும்ப</button>'
+ +'<div class="card" style="margin-top:10px"><div class="top"><div><div class="nm" style="font-size:20px">'+esc(x.name)+'</div><div class="m">'+(x.mob?esc(x.mob):'நம்பர் இல்லை')+'</div></div>'+(d?'<span class="tag grn">முடிந்தது</span>':'')+'</div>'
+ +'<div class="kv"><div><span>கொடுத்த தொகை</span><b>'+inr(x.amt)+'</b></div><div><span>மூலம்</span><b>'+esc(x.src)+'</b></div>'
+ +'<div><span>கொடுத்த தேதி</span><b>'+fmt(x.given)+'</b></div><div><span>மாத தவணை</span><b>'+inr(x.mon)+'</b></div>'
+ +'<div><span>மொத்தம் கட்ட வேண்டியது</span><b>'+inr(x.mon*x.ten)+'</b></div><div><span>எத்தனை மாதம்</span><b>'+x.ten+'</b></div>'
+ +'<div><span>கட்டியது</span><b>'+pc(x)+' மாதம் ('+inr(x.mon*pc(x))+')</b></div><div><span>இன்னும்</span><b>'+(x.ten-pc(x))+' மாதம் ('+inr(bal(x))+')</b></div>'
+ +'<div><span>முதல் தவணை</span><b>'+fmt(x.due)+'</b></div><div><span>கடைசி தவணை</span><b>'+fmt(lastDue(x))+'</b></div>'
+ +'<div><span>கடைசி ரிமைண்டர்</span><b>'+(x.reminded?fmt(x.reminded):'இன்னும் இல்லை')+'</b></div></div>'
+ +(x.note?'<div class="m">📝 '+esc(x.note)+'</div>':'')
+ +'<div class="bar"><i style="width:'+Math.round(pc(x)/x.ten*100)+'%"></i></div></div>'
+ +'<div class="card"><b>மாதவாரி கணக்கு</b>'
+ +x.pays.map(function(p,i){var ds=addM(x.due,i),s=p?null:st(ds);
+  return '<div class="sch"><div class="d"><b>மாதம் '+(i+1)+'</b> · '+fmt(ds)+' · '+inr(x.mon)+'<small>'+(p?'<span class="grn">✔ கட்டினார்'+(p!='1'?' ('+fmt(p)+')':'')+'</span>':'<span class="'+s[0]+'">'+s[1]+'</span>')+'</small></div>'
+  +'<button onclick="toggle('+x.id+','+i+')"'+(p?'':' style="background:var(--ac);color:#fff;border-color:var(--ac)"')+'>'+(p?'↩️ திரும்ப':'💵 Paid')+'</button></div>'}).join('')+'</div>'
+ +'<div class="acts noprint">'+(x.mob?'<a href="tel:'+x.mob+'">📞 கால்</a><a href="https://wa.me/91'+x.mob+'?text='+(d?sm:m)+'">💬 நினைவூட்டல்</a><a href="https://wa.me/91'+x.mob+'?text='+sm+'">💬 விவரம் அனுப்பு</a>':'')
+ +'<button onclick="remind('+x.id+')">✅ ரிமைண்ட் பண்ணேன்</button><button onclick="rep('+x.id+')">📄 PDF</button>'
+ +'<button onclick="del('+x.id+')">'+(pend===x.id?'⚠️ உறுதி? மீண்டும் தட்டு':'🗑️ நீக்கு')+'</button></div>';
+ $('det').innerHTML=h}
+function renderPrt(){var x=f(cur);
+ $('prt').innerHTML='<div class="noprint card m"><b>PDF எடுக்க:</b> இந்த பக்கத்தின் Export → PDF தட்டுங்க. பிறகு WhatsApp-ல் '+esc(x.name)+'-க்கு அனுப்பலாம். <button onclick="show(\'det\')">⬅️ திரும்ப</button></div>'
+ +'<h2 style="margin:8px 0">Loan Statement – '+esc(x.name)+'</h2><div class="m">தேதி: '+fmt(iso(today()))+(x.mob?' · மொபைல்: '+esc(x.mob):'')+'</div>'
+ +'<table><tr><td>கொடுத்த தொகை</td><td>'+inr(x.amt)+'</td><td>கொடுத்த தேதி</td><td>'+fmt(x.given)+'</td></tr>'
+ +'<tr><td>மாத தவணை</td><td>'+inr(x.mon)+'</td><td>எத்தனை மாதம்</td><td>'+x.ten+'</td></tr>'
+ +'<tr><td>மொத்தம் கட்ட வேண்டியது</td><td>'+inr(x.mon*x.ten)+'</td><td>கட்டியது</td><td>'+pc(x)+' மாதம் ('+inr(x.mon*pc(x))+')</td></tr>'
+ +'<tr><td>பாக்கி</td><td><b>'+inr(bal(x))+'</b></td><td>இன்னும்</td><td>'+(x.ten-pc(x))+' மாதம்</td></tr></table>'
+ +'<table><tr><th>மாதம்</th><th>தவணை தேதி</th><th>தொகை</th><th>நிலை</th></tr>'
+ +x.pays.map(function(p,i){return '<tr><td>'+(i+1)+'</td><td>'+fmt(addM(x.due,i))+'</td><td>'+inr(x.mon)+'</td><td>'+(p?'கட்டினார் '+(p!='1'?fmt(p):''):'பாக்கி')+'</td></tr>'}).join('')+'</table>'}
+render();
+</script>
+</body>
+</html>
